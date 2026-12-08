@@ -1,0 +1,40 @@
+name: Build LocalGramTweak (.dylib)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Theos and iOS SDK
+        run: |
+          git clone --recursive https://github.com/theos/theos.git ~/theos
+          mkdir -p ~/theos/sdks
+          curl -L -o ~/theos/sdks/iPhoneOS16.5.sdk.tar.xz https://github.com/theos/sdks/releases/download/master/iPhoneOS16.5.sdk.tar.xz
+          tar -xf ~/theos/sdks/iPhoneOS16.5.sdk.tar.xz -C ~/theos/sdks/
+          rm ~/theos/sdks/iPhoneOS16.5.sdk.tar.xz
+
+      - name: Build LocalGramTweak
+        env:
+          THEOS: ${{ runner.home }}/theos
+        run: |
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless || make
+
+      - name: Collect .dylib artifact
+        run: |
+          mkdir -p dist
+          find .theos -name "*.dylib" -exec cp {} dist/ \;
+          ls -la dist/
+
+      - name: Upload LocalGramTweak.dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: LocalGramTweak-dylib
+          path: dist/*.dylib
