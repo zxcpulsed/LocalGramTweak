@@ -1,0 +1,9 @@
+Package: com.localgram.tweak
+Name: LocalGramTweak
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Local-only Telegram tweak for Stars/GRAM balance and visual gifts without external servers.
+Maintainer: LocalGram
+Author: LocalGram
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)
